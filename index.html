@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LuxuryStore</title>
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI', sans-serif;
+}
+body{ background:#f4f6f9; }
+
+/* ===== TOP BAR ===== */
+.top-bar{
+    position:relative;
+    height:60px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:white;
+    font-size:16px;
+    font-weight:500;
+    text-align:center;
+    background: linear-gradient(90deg, rgba(255,106,0,0.7), rgba(238,9,121,0.7)), 
+                url('images/banner-bg.jpg') center/cover no-repeat;
+}
+
+/* ===== NAVBAR ===== */
+.navbar{
+    background:white;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 5%;
+    box-shadow:0 2px 10px rgba(0,0,0,0.1);
+    position:sticky;
+    top:0;
+    z-index:1000;
+}
+
+.logo{
+    font-size:22px;
+    font-weight:bold;
+    color:#ee0979;
+}
+
+.nav-links{
+    display:flex;
+    gap:20px;
+    align-items:center;
+}
+
+.nav-links a{
+    text-decoration:none;
+    color:#333;
+    font-weight:500;
+}
+
+.search-box input{
+    padding:7px 12px;
+    border-radius:20px;
+    border:1px solid #ccc;
+}
+
+.cart{
+    position:relative;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+.cart-count{
+    position:absolute;
+    top:-8px;
+    right:-10px;
+    background:#ee0979;
+    color:white;
+    font-size:12px;
+    padding:2px 6px;
+    border-radius:50%;
+}
+
+/* ===== HERO ===== */
+.hero{
+    position:relative;
+    height:400px;
+    background:url('images/hero.jpg') center/cover no-repeat;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+.hero::before{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.5);
+}
+.hero-content{
+    position:relative;
+    color:white;
+    text-align:center;
+    padding:40px;
+    border-radius:15px;
+    background: url('images/hero-text-bg.jpg') center/cover no-repeat;
+    background-size: cover;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+}
+.hero-content h1{
+    font-size:45px;
+    margin-bottom:15px;
+}
+.hero-content button{
+    padding:12px 30px;
+    border:none;
+    background:#ff6a00;
+    color:white;
+    border-radius:30px;
+    cursor:pointer;
+}
+
+/* ===== PRODUCTS ===== */
+.products{
+    width:90%;
+    margin:60px auto;
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:25px;
+}
+
+.product-card{
+    background:white;
+    padding:15px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.1);
+    text-align:center;
+    transition:0.3s;
+}
+
+.product-card:hover{ transform:translateY(-8px); }
+
+.product-image{
+    width:100%;
+    height:200px;
+    overflow:hidden;
+    border-radius:10px;
+    margin-bottom:15px;
+}
+
+.product-image img{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.price{
+    color:#ee0979;
+    font-weight:bold;
+    margin:10px 0;
+}
+
+.product-card button{
+    padding:8px 20px;
+    border:none;
+    background:#ff6a00;
+    color:white;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+/* ===== ABOUT ===== */
+.about{
+    padding:60px 10%;
+    background:white;
+    text-align:center;
+}
+
+/* ===== CART POPUP ===== */
+.cart-popup{
+    position:fixed;
+    right:-400px;
+    top:0;
+    width:350px;
+    height:100%;
+    background:white;
+    box-shadow:-5px 0 15px rgba(0,0,0,0.2);
+    padding:20px;
+    transition:0.4s;
+    overflow-y:auto;
+    z-index:2000;
+}
+.cart-popup.active{ right:0; }
+
+.cart-item{
+    border-bottom:1px solid #eee;
+    padding:10px 0;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.remove-btn{
+    background:red;
+    color:white;
+    border:none;
+    padding:4px 8px;
+    border-radius:5px;
+    cursor:pointer;
+}
+
+.total{
+    margin-top:20px;
+    font-weight:bold;
+    font-size:18px;
+}
+
+.close-cart{ cursor:pointer; color:red; margin-bottom:10px; display:block; }
+
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+🔥 MEGA SALE - Flat 40% OFF + Free Shipping Worldwide 🔥
+</div>
+
+<div class="navbar">
+<div class="logo">LuxuryStore</div>
+<div class="nav-links">
+<a href="#">Home</a>
+<a href="#about">About</a>
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Search products...">
+</div>
+<div class="cart" onclick="toggleCart()">
+🛒 Cart <span class="cart-count" id="cartCount">0</span>
+</div>
+</div>
+</div>
+
+<section class="hero">
+<div class="hero-content">
+<h1>Discover Premium Collection</h1>
+<button onclick="document.getElementById('products').scrollIntoView({behavior:'smooth'})">Shop Now</button>
+</div>
+</section>
+
+<section class="products" id="products">
+
+<!-- UPDATED PRODUCTS WITH PRICE PARAMETER -->
+<div class="product-card"><div class="product-image"><img src="bvlgari-bvlgari-bvlgari-103968.jpg"></div><h3>Bvlgari</h3><div class="price">$29.99</div><button onclick="addToCart('Bvlgari',29.99)">Add to Cart</button></div>
+<div class="product-card"><div class="product-image"><img src="favre-leuba-deep-blue-renaissance-00-20308-101-02-200_1.jpg"></div><h3>favre</h3><div class="price">$34.99</div><button onclick="addToCart('favre',34.99)">Add to Cart</button></div>
+<div class="product-card"><div class="product-image"><img src="panerai-luminor-pam02662_1_1.jpg"></div><h3>Panerai</h3><div class="price">$39.99</div><button onclick="addToCart('Panerai',39.99)">Add to Cart</button></div>
+<div class="product-card"><div class="product-image"><img src="omega-speedmaster-310-23-42-50-02-001.jpg"></div><h3>Omega</h3><div class="price">$44.99</div><button onclick="addToCart('Omega',44.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="oris-diving-01-733-7730-4153-07-4-24-66eb.jpg"></div><h3>Oris Aquis</h3><div class="price">$49.99</div><button onclick="addToCart('Oris Aquis',49.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="amiri.jpg"></div><h3>Amiri</h3><div class="price">$54.99</div><button onclick="addToCart('Amiri',54.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="magarmach.webp"></div><h3>Lacoste</h3><div class="price">$59.99</div><button onclick="addToCart('Lacoste',59.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="SPIDEY.jpg"></div><h3>Compression Shirt</h3><div class="price">$64.99</div><button onclick="addToCart('Compression Shirt',64.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="car gadi.jpg"></div><h3>F1 Mercedes</h3><div class="price">$69.99</div><button onclick="addToCart('F1 Mercedes',69.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="goat.jpg"></div><h3>Adidas</h3><div class="price">$74.99</div><button onclick="addToCart('Adidas',74.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="creepy.jpg"></div><h3>Creed</h3><div class="price">$79.99</div><button onclick="addToCart('Creed',79.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="savji.jpg"></div><h3>Dior sauvage</h3><div class="price">$84.99</div><button onclick="addToCart('Dior sauvage',84.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="tommy.png"></div><h3>Tom Ford</h3><div class="price">$89.99</div><button onclick="addToCart('Tom Ford',89.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="versace.webp"></div><h3>Versace</h3><div class="price">$94.99</div><button onclick="addToCart('Versace',94.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="channel.jpg"></div><h3>Chanel</h3><div class="price">$99.99</div><button onclick="addToCart('Chanel',99,99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="mb-creatine-monohydrate-400g-front-800x800.jpg"></div><h3>Creatine</h3><div class="price">$104.99</div><button onclick="addToCart('Creatine',104.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="protein.avif"></div><h3>Whey Protein</h3><div class="price">$109.99</div><button onclick="addToCart('Whey Protein',109.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="preworkout.webp"></div><h3>Pre Workout</h3><div class="price">$114.99</div><button onclick="addToCart('Pre Workout',114.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="multi.jpg"></div><h3>Multi Vitamin</h3><div class="price">$119.99</div><button onclick="addToCart('Multi Vitamin',119.99)">Add to Cart</button></div>
+<div class="product-card" data-name=""><div class="product-image"><img src="fishoil.webp"></div><h3>Fish Oil</h3><div class="price">$124.99</div><button onclick="addToCart('Fish Oil',124.99)">Add to Cart</button></div>
+</section>
+
+<section class="about" id="about">
+<h2>About LuxuryStore</h2>
+<p>Premium fashion, gadgets and accessories at unbeatable prices and genuiue products only with quikest delivery.</p>
+</section>
+
+<div class="cart-popup" id="cartPopup">
+<span class="close-cart" onclick="toggleCart()">Close ✖</span>
+<h3>Your Cart</h3>
+<div id="cartItems"></div>
+<div class="total">Total: $<span id="totalPrice">0.00</span></div>
+</div>
+
+<script>
+let cart = {};
+
+function addToCart(name, price){
+    if(cart[name]){
+        cart[name].quantity++;
+    } else {
+        cart[name] = {price:price, quantity:1};
+    }
+    updateCart();
+}
+
+function removeFromCart(name){
+    delete cart[name];
+    updateCart();
+}
+
+function updateCart(){
+    let cartItemsDiv = document.getElementById("cartItems");
+    cartItemsDiv.innerHTML = "";
+    let total = 0;
+    let count = 0;
+
+    for(let item in cart){
+        let itemTotal = cart[item].price * cart[item].quantity;
+        total += itemTotal;
+        count += cart[item].quantity;
+
+        let div = document.createElement("div");
+        div.classList.add("cart-item");
+        div.innerHTML = `
+            <span>${item} (x${cart[item].quantity}) - $${itemTotal.toFixed(2)}</span>
+            <button class="remove-btn" onclick="removeFromCart('${item}')">X</button>
+        `;
+        cartItemsDiv.appendChild(div);
+    }
+
+    document.getElementById("totalPrice").innerText = total.toFixed(2);
+    document.getElementById("cartCount").innerText = count;
+}
+
+function toggleCart(){
+    document.getElementById("cartPopup").classList.toggle("active");
+}
+
+document.getElementById("searchInput").addEventListener("keyup", function(){
+    let filter = this.value.toLowerCase();
+    let products = document.querySelectorAll(".product-card");
+    products.forEach(card=>{
+        let name = card.querySelector("h3").innerText.toLowerCase();
+        card.style.display = name.includes(filter) ? "block" : "none";
+    });
+});
+</script>
+
+</body>
+</html>
